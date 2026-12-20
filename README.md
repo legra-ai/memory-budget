@@ -93,6 +93,21 @@ async fn main() {
 # }
 ```
 
+## Readers
+
+`memory_budget::reader` holds the types a streaming codec takes from its
+caller: `MemoryBudget`, the bytes one reader may hold in its working buffers,
+and `LengthHint`, the bytes its source is expected to deliver. They are plain
+values without reservation or sampling, unrelated to the process-wide
+`MemoryBudget` above. Each codec sets its own minimum and division.
+
+This module is always available and has no dependencies. A codec uses it
+without the process-wide coordinator, which is the default feature `process`:
+
+```toml
+memory-budget = { version = "0.1", default-features = false }
+```
+
 ## Environment configuration
 
 `BudgetConfig::from_env` reads these variables:

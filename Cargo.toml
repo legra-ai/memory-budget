@@ -29,13 +29,13 @@ include = [
 windows = ["jemalloc", "heap-profiling"]
 
 [dependencies]
-sysinfo = "0.40"
-tokio = { version = "1", default-features = false, features = ["macros", "rt", "time"] }
-tracing = "0.1"
+sysinfo = { version = "0.40", optional = true }
+tokio = { version = "1", default-features = false, features = ["macros", "rt", "time"], optional = true }
+tracing = { version = "0.1", optional = true }
 tikv-jemalloc-ctl = { version = "0.7", default-features = false, features = ["stats"], optional = true }
 
 [target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
-libc = "0.2"
+libc = { version = "0.2", optional = true }
 
 [build-dependencies]
 rhusky = "2.0.1"
@@ -45,9 +45,24 @@ libc = "0.2"
 tikv-jemallocator = { version = "0.7", default-features = false }
 
 [features]
-default = []
-jemalloc = ["dep:tikv-jemalloc-ctl"]
+default = ["process"]
+# The process-wide coordinator. Without it, only `reader` remains, which has
+# no dependencies.
+process = ["dep:libc", "dep:sysinfo", "dep:tokio", "dep:tracing"]
+jemalloc = ["process", "dep:tikv-jemalloc-ctl"]
 heap-profiling = ["jemalloc"]
+
+[[test]]
+name = "footprint"
+required-features = ["process"]
+
+[[test]]
+name = "jemalloc_allocator"
+required-features = ["jemalloc"]
+
+[[test]]
+name = "reservations"
+required-features = ["process"]
 
 [lints.rust]
 missing_docs = "deny"
