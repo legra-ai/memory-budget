@@ -92,10 +92,23 @@ starts at once.
   Setting `total` to `places × most_per_reader` avoids that: the pool then
   only counts places. For 8 places of 64 KiB that is 512 KiB, which is usually
   affordable, and is the default I propose.
-- More than 64 KiB for one reader is not worth much. In the measurements of
-  rdf-xml-codec through `tokio::fs`, a 14 MB file took 0.67 of the default's
-  time with 32 KiB and 0.63 with 64 KiB. The other codecs should be checked
-  before this becomes a default for all.
+- More than 64 KiB for one reader is not worth much, and 16 KiB already brings
+  most of the gain. Time for one large file through `tokio::fs`, relative to
+  each codec's default budget, on hosted runners:
+
+  | Codec | Default | 16 KiB | 64 KiB | 256 KiB |
+  | --- | ---: | ---: | ---: | ---: |
+  | rdf-line-codec | 1 KiB | 0.27 | 0.24 | 0.23 |
+  | rdf-turtle-codec | 2 KiB | 0.56 | 0.52 | 0.51 |
+  | rdf-jsonld-codec | 2 KiB | 0.81 | 0.78 | |
+  | rdf-xml-codec | 12 KiB | 0.81 | 0.63 | |
+
+  At 64 KiB rdf-rdfa-codec takes 0.93 to 0.96 of its default's time, the
+  functional, Manchester and XML OWL codecs 0.86 to 0.92, and owl-json-codec
+  has 64 KiB as its default.
+- For a tiny file the budget matters less than reading it whole and parsing it
+  from memory, which takes 0.39 (line) to 0.65 (OWL) of the time. That content
+  must then be counted; see below.
 
 ### Reused buffers
 
