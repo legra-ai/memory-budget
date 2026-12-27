@@ -6,6 +6,12 @@ updates:
       interval: cron
       cronjob: "37 17 * * *"
       timezone: Etc/UTC
+    # Our own crates do not wait the three days that others do.
+    cooldown:
+      default-days: 3
+      exclude:
+        - async-fs-io
+        - rhusky
     allow:
       - dependency-type: all
     groups:
