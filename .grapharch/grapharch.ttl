@@ -1,0 +1,5 @@
+@prefix artgov: <https://ekgf.org/ontology/artifact-governance#> .
+
+# Module "Processes and memory", described in https://github.com/legra-ai/.github/blob/main/.grapharch/families.ttl
+<https://github.com/legra-ai/memory-budget> a artgov:Repository ;
+    artgov:inModule <urn:uuid:310d96b0-e466-48ef-a49a-342c750c01ff> .
